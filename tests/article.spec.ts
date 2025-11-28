@@ -1,36 +1,46 @@
 import { test, expect } from '@playwright/test';
 
 test('has title', async ({ page }) => {
-  await page.goto('/');
+    await page.goto('/');
 
-  // Expect a title "to contain" a substring.
-  await expect(page).toHaveTitle(/Strapi/);
+    // Expect a title "to contain" a substring.
+    await expect(page).toHaveTitle(/Strapi/);
 });
 
-test('can create article', async ({ page }) => {
-  await page.goto('/admin');
+const users = [
+    { email: 'author@satc.edu.br', role: 'author' },
+    { email: 'editor@satc.edu.br', role: 'editor' },
+    { email: 'admin@satc.edu.br', role: 'admin' },
+];
 
-  // Expect a title "to contain" a substring.
-  await expect(page).toHaveTitle(/Strapi/);
+for (const user of users) {
+    test(`can create article as ${user.role}`, async ({ page }) => {
+        await page.goto('/admin');
 
-  // create a new article
-  await page.getByRole('link', { name: 'Content' }).click();
-  await page.getByRole('link', { name: 'Artigo' }).click();
-  await page.getByRole('link', { name: 'Create new entry' }).click();
-  await page.getByLabel('title').fill('My new article');
-  await page.getByLabel('description').fill('This is a description');
+        // login
+        await page.locator('input[name="email"]').fill(user.email);
+        await page.locator('input[name="password"]').fill('welcomeToStrapi123');
+        await page.getByRole('button', { name: 'Login' }).click();
 
-  // Select an author
-  await page.locator('input[placeholder="Select or enter a value"]').first().click();
-  await page.getByText('John Doe').click();
+        await page.getByRole('link', { name: 'Content Manager' }).click();
+        await page.getByRole('link', { name: 'Artigo' }).click();
+        await page.getByText('Create new entry').first().click();
 
-    // Select a category
-  await page.locator('input[placeholder="Select or enter a value"]').last().click();
-  await page.getByRole('option', { name: 'Technology' }).first().click();
+        const articleTitle = `My new article by ${user.role}`;
+        await page.getByLabel('title').fill(articleTitle);
+        await page.getByLabel('description').fill('This is a description');
 
+        // Select an author
+        await page.locator('input[placeholder="Select or enter a value"]').first().click();
+        await page.getByText('John Doe').click();
 
-  await page.getByRole('button', { name: 'Save' }).click();
+        // Select a category
+        await page.locator('input[placeholder="Select or enter a value"]').last().click();
+        await page.getByRole('option', { name: 'Technology' }).first().click();
 
-  // check if the article was created
-  await expect(page.getByText('My new article')).toBeVisible();
-});
+        await page.getByRole('button', { name: 'Save' }).click();
+
+        // check if the article was created
+        await expect(page.getByText(articleTitle)).toBeVisible();
+    });
+}
