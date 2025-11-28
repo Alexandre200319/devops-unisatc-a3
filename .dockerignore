@@ -1,0 +1,23 @@
+# Ignore version control files
+.git
+.gitignore
+
+# Ignore local dependencies
+node_modules
+
+# Ignore Docker related files
+Dockerfile
+.dockerignore
+
+# Ignore environment files
+.env
+
+# Ignore test reports and results
+playwright-report/
+test-results/
+tests/
+
+# Ignore build artifacts, they will be generated in the container
+dist
+build
+.strapi
